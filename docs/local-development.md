@@ -1,6 +1,6 @@
 # Local development
 
-Use Go matching `go.mod`, Node.js 22.15 or later and npm. Docker is needed only
+Use Go matching `go.mod`, Node.js 24.21.0 and npm. Docker is needed only
 for PostgreSQL and image checks.
 
 ## Practice mode

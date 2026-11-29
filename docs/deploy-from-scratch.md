@@ -13,7 +13,7 @@ API Keys**, create an **admin** API key for this tenant. The build-token resourc
 requires admin access; the tenant's plan must allow clusters, managed databases
 and a registry.
 
-Install Git, Node.js 22+, Docker with Buildx, Helm, kubectl, the Kupe CLI and
+Install Git, Node.js 24.21.0, Docker with Buildx, Helm, kubectl, the Kupe CLI and
 [OpenTofu](https://opentofu.org/docs/intro/install/) or Terraform. Docker must be
 running and support builds for Linux AMD64 and ARM64. Install the current Kupe
 CLI using the [signup guide](https://docs.kupe.cloud/get-started/sign-up/).

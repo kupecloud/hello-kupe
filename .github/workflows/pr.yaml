@@ -17,6 +17,7 @@ on:
       - ".gitignore"
       - ".golangci.yaml"
       - ".markdownlint-cli2.yaml"
+      - ".nvmrc"
       - ".pre-commit-config.yaml"
       - ".releaserc.json"
       - "renovate.json"
