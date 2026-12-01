@@ -7,11 +7,12 @@ on:
     # Every path a hook or job reads. The whole-repo hooks (codespell,
     # gitleaks, whitespace, check-yaml/json) read every tracked file, so this
     # list covers the tree; keep it in step when a new top-level path appears.
+    # docs/ and the top-level *.md are docs.yaml's: a docs-only pull request
+    # runs only that light job (no gates, image builds or scans here).
     paths:
       - "go.mod"
       - "go.sum"
       - "**.go"
-      - "**.md"
       - "Dockerfile"
       - ".dockerignore"
       - ".gitignore"
@@ -28,7 +29,6 @@ on:
       - "web/**"
       - "infra/**"
       - "scripts/**"
-      - "docs/**"
       - "local/**"
       - "compose.yaml"
       - "security/**"
