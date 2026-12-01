@@ -160,12 +160,14 @@ repos:
 
       # Slow checks: manual stage, so a commit stays fast. CI runs them with
       # `pre-commit run --all-files --hook-stage manual`
-      # (kupecloud/github-workflows#14).
+      # (kupecloud/github-workflows#14); on a pull request over its changed
+      # files only, so each `files:` below lists everything the hook reads.
       - id: go-mod-tidy
         name: go mod tidy -diff
         entry: go mod tidy -diff
         language: system
         pass_filenames: false
+        files: ^(cmd/|internal/|go\.(mod|sum)$)|^(?!examples/managed-database/).*\.go$
         stages:
           - manual
       - id: go-vet
@@ -173,6 +175,7 @@ repos:
         entry: go vet ./...
         language: system
         pass_filenames: false
+        files: ^(cmd/|internal/|go\.(mod|sum)$)|^(?!examples/managed-database/).*\.go$
         stages:
           - manual
       - id: golangci-lint-full
@@ -180,6 +183,7 @@ repos:
         entry: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.11.4 run --timeout=10m ./...
         language: system
         pass_filenames: false
+        files: ^(cmd/|internal/|go\.(mod|sum)$)|^(?!examples/managed-database/).*\.go$|^\.golangci\.yaml$
         stages:
           - manual
       - id: go-test
@@ -187,6 +191,8 @@ repos:
         entry: .github/hooks/go-test.sh
         language: system
         pass_filenames: false
+        # Also the PostgreSQL roles the gates job loads (scripts/local-postgres).
+        files: ^(cmd/|internal/|go\.(mod|sum)$)|^(?!examples/managed-database/).*\.go$|^\.github/hooks/go-test\.sh$|^scripts/local-postgres/
         stages:
           - manual
       - id: gosec
@@ -194,6 +200,9 @@ repos:
         entry: bash -c 'GOWORK=off go run github.com/securego/gosec/v2/cmd/gosec@v2.25.0 -exclude-generated ./...'
         language: system
         pass_filenames: false
+        # gosec walks every directory under ./..., the managed-database
+        # sample's own module included, so every Go file is an input.
+        files: ^(cmd/|internal/|go\.(mod|sum)$)|\.go$
         stages:
           - manual
       - id: tofu-validate
@@ -201,6 +210,7 @@ repos:
         entry: bash -c 'tofu -chdir=infra init -backend=false -input=false && tofu -chdir=infra validate'
         language: system
         pass_filenames: false
+        files: ^infra/
         stages:
           - manual
       - id: web-checks
@@ -208,6 +218,7 @@ repos:
         entry: bash -c 'cd web && npm run build && npm run typecheck && npm test'
         language: system
         pass_filenames: false
+        files: ^web/|^\.nvmrc$
         stages:
           - manual
       - id: sample-go-checks
@@ -215,6 +226,7 @@ repos:
         entry: bash -c 'cd examples/managed-database && export GOWORK=off && go mod tidy -diff && go vet ./... && go test -race -timeout 120s ./...'
         language: system
         pass_filenames: false
+        files: ^examples/managed-database/(cmd/|internal/|go\.(mod|sum)$)
         stages:
           - manual
       - id: golangci-lint-sample
@@ -222,6 +234,7 @@ repos:
         entry: bash -c 'cd examples/managed-database && GOWORK=off go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.11.4 run --timeout=10m --config ../../.golangci.yaml ./...'
         language: system
         pass_filenames: false
+        files: ^examples/managed-database/(cmd/|internal/|go\.(mod|sum)$)|^\.golangci\.yaml$
         stages:
           - manual
       - id: gosec-sample
@@ -229,6 +242,7 @@ repos:
         entry: bash -c 'cd examples/managed-database && GOWORK=off go run github.com/securego/gosec/v2/cmd/gosec@v2.25.0 -exclude-generated ./...'
         language: system
         pass_filenames: false
+        files: ^examples/managed-database/(cmd/|internal/|go\.(mod|sum)$)
         stages:
           - manual
       - id: sample-web-checks
@@ -236,6 +250,7 @@ repos:
         entry: bash -c 'cd examples/managed-database/web && npm test && npm run build'
         language: system
         pass_filenames: false
+        files: ^examples/managed-database/web/|^\.nvmrc$
         stages:
           - manual
 
