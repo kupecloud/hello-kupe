@@ -17,7 +17,7 @@ image:
   repository: ghcr.io/kupecloud/hello-kupe
   pullPolicy: IfNotPresent
   # Use a signed image pinned by version and digest.
-  tag: "1.9.7@sha256:7a2df3040ca674521a90f1edbcf860c2343a11a42f8945376e880e557d991741"
+  tag: "1.9.8@sha256:d0f7a1f111fb43d8c9d2f2ef74a76a7b037be7f2a54402d8132cf22f842364c2"
 
 service:
   port: 8080
