@@ -1,6 +1,5 @@
 resource "kupe_cluster" "todo" {
-  name    = var.cluster_name
-  version = "1.35"
+  name = var.cluster_name
 
   resources = {
     cpu     = "2"
