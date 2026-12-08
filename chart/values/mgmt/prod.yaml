@@ -25,4 +25,4 @@ resources:
 # Signed image for the public game.
 image:
   repository: ghcr.io/kupecloud/hello-kupe
-  tag: "1.9.8@sha256:d0f7a1f111fb43d8c9d2f2ef74a76a7b037be7f2a54402d8132cf22f842364c2"
+  tag: "1.9.9@sha256:b216ad6243c9a4d7511572cb5ed3c5ef506d88cd39a66cda914a5bfa5cd12a20"
