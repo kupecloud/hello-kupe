@@ -108,7 +108,7 @@ frontend, Go backend and migrations all use the same container image.
 The fresh-demo URL is:
 
 ```text
-https://hello-kupe.demo.<tenant>.clusters.kupe.cloud
+https://hello-kupe--demo--<tenant>.kupe.run
 ```
 
 Public DNS and TLS may take a little longer after the pods become ready.
@@ -155,6 +155,11 @@ More things to try:
 
 - **Custom domain:** use the game's top banner to find the guide, then configure
   DNS and `httpRoute.hostname` through your Helm/GitOps values.
+  The charts generate `<hostPrefix>--<cluster>--<tenant>.kupe.run` by default;
+  prefixes need at least 3 characters, cannot contain `--`, and must leave the
+  first label within 63 characters. Wildcard overrides covering the configured
+  `domain` fail to render; use an exact name or a custom wildcard such as
+  `*.example.com`. See the [hostname runbook](../runbooks/tenant-hostnames.md).
 - **Observability:** play and save a score, then inspect real requests in logs
   and Grafana. The chart enables scraping of `/metrics`; there are no dummy errors.
 - **Scaling:** the demo starts with two app replicas. Enable autoscaling through

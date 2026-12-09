@@ -60,7 +60,7 @@ with two app replicas and persistent scores. It runs schema migrations before
 the app starts and prints your public URL:
 
 ```text
-https://hello-kupe.demo.<tenant>.clusters.kupe.cloud
+https://hello-kupe--demo--<tenant>.kupe.run
 ```
 
 The generated kubeconfig and Helm values live under
@@ -156,7 +156,7 @@ log until `hello-kupe migrate` runs with the owner credential.
 Then open the app:
 
 ```text
-https://hello-kupe.<cluster>.<tenant>.clusters.kupe.cloud
+https://hello-kupe--<cluster>--<tenant>.kupe.run
 ```
 
 Two things about this route that surprise people:
@@ -185,12 +185,20 @@ helm upgrade --install hello-kupe ./chart \
 ```
 
 `tenant` and `cluster` only build the hostname and the page content; set `domain`
-too if your platform is not on `kupe.cloud`. For a second copy in the same tenant,
-override the hostname:
+too if your platform uses a different app domain from `kupe.run`. For a second
+copy in the same tenant, override the hostname:
 
 ```bash
 --set httpRoute.hostname=my-app.example.com
 ```
+
+Generated hostnames use `<hostPrefix>--<cluster>--<tenant>.kupe.run`. The prefix
+must have at least 3 characters and cannot contain `--`; the first label,
+including separators, must fit within 63 characters. An explicit hostname
+bypasses these checks, but wildcards covering `domain` (including `*.kupe.run`,
+`*.apps.kupe.run` and `*.run` for the default domain) fail to render. Custom
+wildcards such as `*.example.com` can render. See the
+[hostname runbook](runbooks/tenant-hostnames.md) for render diagnostics.
 
 ## Overview
 
@@ -254,7 +262,7 @@ would move CPU utilisation:
 ```bash
 # ~3 requests/sec per pod is enough to pass a 70% target at 250m
 # Quote the URL: in zsh the `?` is a glob character and the command dies before it runs.
-hey -z 5m -q 4 -c 20 "https://hello-kupe.<cluster>.<tenant>.clusters.kupe.cloud/api/work?ms=50"
+hey -z 5m -q 4 -c 20 "https://hello-kupe--<cluster>--<tenant>.kupe.run/api/work?ms=50"
 kubectl get hpa hello-kupe -w
 ```
 

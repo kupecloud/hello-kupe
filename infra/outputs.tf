@@ -33,6 +33,6 @@ output "deployment" {
     owner_secret_name     = kupe_database_binding.owner.secret_name
     readwrite_secret_name = kupe_database_binding.readwrite.secret_name
     registry_endpoint     = var.enable_registry ? kupe_registry.app[0].endpoint : null
-    url                   = "https://hello-kupe.${kupe_cluster.todo.name}.${var.tenant}.clusters.kupe.cloud"
+    url                   = "https://hello-kupe--${kupe_cluster.todo.name}--${var.tenant}.kupe.run"
   }
 }

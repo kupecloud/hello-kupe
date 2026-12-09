@@ -1,13 +1,15 @@
 # Tenant and cluster build the public hostname
-# `<httpRoute.hostPrefix>.<cluster>.<tenant>.clusters.<domain>`. Required
+# `<httpRoute.hostPrefix>--<cluster>--<tenant>.<domain>`. Required
 # unless httpRoute.hostname is set.
 tenant: ""
 cluster: ""
-domain: kupe.cloud
+domain: kupe.run
 
 httpRoute:
   enabled: true
+  # At least 3 characters, without --; the generated first label must be <= 63.
   hostPrefix: todo
+  # Exact override, or a wildcard custom domain that does not cover domain names.
   hostname: ""
   gatewayName: external-gateway
   gatewayNamespace: kube-system

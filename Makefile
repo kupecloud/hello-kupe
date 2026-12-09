@@ -44,9 +44,13 @@ gosec: ## Run gosec against the codebase
 govulncheck: ## Run govulncheck against the codebase
 	GOCACHE="$(GOCACHE)" GOWORK=off $(GO) run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
 
-helm-lint: ## Lint the Helm chart
+helm-lint: ## Lint both Helm charts and test hostname rendering
 	helm lint ./chart --set tenant=example-tenant --set cluster=example
 	helm lint ./chart --set tenant=example-tenant --set cluster=example --set database.enabled=true
+	helm lint ./examples/managed-database/chart --set tenant=example-tenant,cluster=example \
+		--set api.image.repository=ghcr.io/example/todo-api,api.image.tag=0.1.0 \
+		--set web.image.repository=ghcr.io/example/todo-web,web.image.tag=0.1.0
+	bash scripts/helm-hostnames.test.sh
 
 fmt: ## Format Go code
 	GOCACHE="$(GOCACHE)" $(GO) fmt ./...

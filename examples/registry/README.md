@@ -98,7 +98,7 @@ chart sets no `imagePullSecrets`.
 kubectl -n hello-kupe get pods
 kubectl -n hello-kupe get pod -l app.kubernetes.io/name=hello-kupe \
   -o jsonpath='{.items[0].status.containerStatuses[0].imageID}{"\n"}'
-curl "https://hello-kupe.prod.acme.clusters.kupe.cloud/api/hello"
+curl "https://hello-kupe--prod--acme.kupe.run/api/hello"
 ```
 
 The pod is `Running`, its image ID ends with the digest you read in step 2, and
