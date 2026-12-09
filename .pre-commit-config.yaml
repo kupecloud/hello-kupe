@@ -79,11 +79,11 @@ repos:
         pass_filenames: false
         files: ^(cmd/|internal/|go\.mod|Dockerfile|Makefile)
       - id: helm-lint
-        name: helm lint (default and database values)
+        name: helm lint and hostname render tests (both charts)
         entry: make helm-lint
         language: system
         pass_filenames: false
-        files: ^chart/
+        files: ^(chart/|examples/managed-database/chart/|scripts/helm-hostnames\.test\.sh$|Makefile$)
       - id: govulncheck-sample
         name: govulncheck (managed-database sample)
         entry: bash -c 'cd examples/managed-database && GOWORK=off go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...'

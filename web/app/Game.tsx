@@ -406,7 +406,7 @@ export default function GameView({ embedded = false }: { embedded?: boolean }) {
     hostname === "your Kupe app" ||
     /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(hostname);
   const domainHostname = localPreview
-    ? "hello-kupe.demo.your-tenant.clusters.kupe.cloud"
+    ? "hello-kupe--demo--your-tenant.kupe.run"
     : hostname;
 
   return (

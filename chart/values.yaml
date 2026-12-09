@@ -8,10 +8,10 @@ fullnameOverride: ""
 
 tenant: ""
 # Cluster name — combined with tenant + domain to build the per-cluster
-# hostname `<hostPrefix>.<cluster>.<tenant>.clusters.<domain>` (B3.2 tenant DNS
-# zone). Required unless httpRoute.hostname is set explicitly.
+# hostname `<hostPrefix>--<cluster>--<tenant>.<domain>`. Required unless
+# httpRoute.hostname is set explicitly.
 cluster: ""
-domain: kupe.cloud
+domain: kupe.run
 
 image:
   repository: ghcr.io/kupecloud/hello-kupe
@@ -24,7 +24,9 @@ service:
 
 httpRoute:
   enabled: true
+  # At least 3 characters, without --; the generated first label must be <= 63.
   hostPrefix: hello-kupe
+  # Exact override, or a wildcard custom domain that does not cover domain names.
   hostname: ""
   gatewayName: external-gateway
   gatewayNamespace: kube-system

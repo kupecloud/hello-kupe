@@ -50,7 +50,7 @@ deployment.
    open the game on each cluster:
 
    ```text
-   https://hello-kupe.<cluster>.<tenant>.clusters.kupe.cloud
+   https://hello-kupe--<cluster>--<tenant>.kupe.run
    ```
 
 `kubectl get application -n argocd` shows no status on a Kupe cluster. Look in

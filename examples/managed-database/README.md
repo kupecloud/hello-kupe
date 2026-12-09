@@ -11,7 +11,7 @@ and writes rows, and a frontend that never sees a database credential.
 | `todo-web` | `todo-web` | React frontend, served as static files | none |
 
 ```text
-browser ── https://todo.<cluster>.<tenant>.clusters.kupe.cloud
+browser ── https://todo--<cluster>--<tenant>.kupe.run
   ├── /api/*  HTTPRoute (todo-api) ── todo-api ─ TLS, readwrite role ─┐
   └── /*      HTTPRoute (todo-web) ── todo-web (static files)         ├── todo-db
 todo-migrate Job (todo-migrate) ────────────────── TLS, owner role ───┘
@@ -267,11 +267,11 @@ spec:
 
 ## 5. Verify
 
-Open `https://todo.<cluster>.<tenant>.clusters.kupe.cloud` and add a todo, or
+Open `https://todo--<cluster>--<tenant>.kupe.run` and add a todo, or
 use the API directly:
 
 ```bash
-HOST=https://todo.<cluster>.<tenant>.clusters.kupe.cloud
+HOST=https://todo--<cluster>--<tenant>.kupe.run
 curl -s -X POST "$HOST/api/todos" -H 'Content-Type: application/json' -d '{"title":"try it"}'
 curl -s "$HOST/api/todos"
 ```

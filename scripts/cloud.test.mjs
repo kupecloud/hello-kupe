@@ -22,7 +22,7 @@ const deployment = {
   owner_secret_name: "custom-owner",
   readwrite_secret_name: "custom-readwrite",
   registry_endpoint: "registry.kupe.cloud/test-tenant",
-  url: "https://hello-kupe.demo.test-tenant.clusters.kupe.cloud",
+  url: "https://hello-kupe--demo--test-tenant.kupe.run",
 };
 async function fixture(t) {
   const dir = await mkdtemp(join(tmpdir(), "kupe-cloud-test-"));
