@@ -94,7 +94,7 @@ the fresh-tenant workflow above builds the game from your current checkout.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: hello-kupe
+  name: hello-kupe-<tenant>
   namespace: argocd
 spec:
   project: <tenant>
@@ -121,6 +121,10 @@ spec:
 ```bash
 kubectl apply -f hello-kupe.yaml
 ```
+
+If you create the Application in the Argo CD UI instead, keep the `-<tenant>`
+suffix: Argo CD holds every tenant's Applications in one namespace, so the name
+must not be one another tenant could pick.
 
 **`destination.name` is the one value you cannot type from memory.** The `<suffix>`
 is derived from your cluster's internal ID. Open Argo CD (the grid icon in the Kupe
