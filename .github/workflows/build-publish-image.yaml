@@ -196,6 +196,9 @@ jobs:
         if: inputs.digest == ''
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          # No .dockerbuild artifact (kept 90 days by default); the job summary stays.
+          DOCKER_BUILD_RECORD_UPLOAD: "false"
         with:
           context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
@@ -452,7 +455,7 @@ jobs:
           name: trivy-image-scan
           path: ${{ runner.temp }}/trivy-reports/
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 7
 
       - name: Promote tags
         # Points every tag at the scanned digest. With one source and

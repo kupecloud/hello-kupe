@@ -179,4 +179,4 @@ jobs:
           name: dev-image-report
           path: ${{ runner.temp }}/dev-images/reports/
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 7
