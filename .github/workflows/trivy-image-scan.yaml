@@ -1441,7 +1441,7 @@ jobs:
           name: ${{ inputs.artifact-name }}
           path: ${{ runner.temp }}/trivy-image-scan/reports/
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 7
 
       - name: scan summary
         if: always()
