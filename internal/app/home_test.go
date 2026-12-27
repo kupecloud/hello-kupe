@@ -26,7 +26,7 @@ func TestGeneratedSite(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "external", "index.html"), []byte("outside"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	for url, want := range map[string]string{"/": "index.html", "/about/": "about/index.html", "/_next/static/test.js": "_next/static/test.js", "/empty/": "", "/external/": "", "/missing": ""} {
+	for url, want := range map[string]string{"/": "index.html", "/about/": "about/index.html", "/_next/static/test.js": "_next/static/test.js", "/empty/": "", "/external/": "", "/missing": "", "/missing/index.html": ""} {
 		w := httptest.NewRecorder()
 		s.handleHome(w, httptest.NewRequest(http.MethodGet, url, nil))
 		if want == "" {
@@ -42,6 +42,9 @@ func TestGeneratedSite(t *testing.T) {
 		s.handleHome(w, httptest.NewRequest(http.MethodGet, url, nil))
 		if got := w.Header().Get("Location"); w.Code != http.StatusMovedPermanently || got != want {
 			t.Errorf("%s: got %d to %q, want 301 to %q", url, w.Code, got, want)
+		}
+		if w.Header().Get("Cache-Control") != "no-cache" {
+			t.Errorf("%s: a browser may cache the redirect", url)
 		}
 	}
 }
