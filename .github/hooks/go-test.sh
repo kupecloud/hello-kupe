@@ -13,7 +13,13 @@ set -euo pipefail
 
 # In CI the PostgreSQL tests must run: a missing URL would make them skip and
 # the gate would pass without them.
-if [ "${CI:-}" = "true" ] && { [ -z "${TEST_DATABASE_URL:-}" ] || [ -z "${MIGRATE_DATABASE_URL:-}" ]; }; then
+# Kupey's offline gate has no service containers. Only its explicit mode
+# with both URLs absent can use the local test path. A partially configured
+# job or a GitHub Actions job must never pass without integration coverage.
+if [[ ${KUPEY_OFFLINE_GATE:-} == 1 && -z ${GITHUB_ACTIONS:-} &&
+      -z ${TEST_DATABASE_URL:-} && -z ${MIGRATE_DATABASE_URL:-} ]]; then
+  echo "Kupey offline gate: running Go tests without PostgreSQL. CI must run the database tests." >&2
+elif [[ ${CI:-} == true || ${GITHUB_ACTIONS:-} == true || ${KUPEY_OFFLINE_GATE:-} == 1 ]] && { [ -z "${TEST_DATABASE_URL:-}" ] || [ -z "${MIGRATE_DATABASE_URL:-}" ]; }; then
   echo "CI must set MIGRATE_DATABASE_URL and TEST_DATABASE_URL so the PostgreSQL tests run" >&2
   exit 1
 fi

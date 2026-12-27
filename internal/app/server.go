@@ -7,10 +7,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
-	"path/filepath"
+	webpath "path"
 
 	"sort"
 	"strconv"
@@ -158,15 +159,19 @@ func (a *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 	if root == "" {
 		root = "web/out"
 	}
-	// Only expose generated frontend files, with no directory listings.
-	clean := filepath.Clean("/" + r.URL.Path)
-	filename := filepath.Join(root, clean)
-	info, err := os.Stat(filename)
-	if err == nil && info.IsDir() {
-		filename = filepath.Join(filename, "index.html")
-		_, err = os.Stat(filename)
+	// Resolve every lookup under the generated site, including symlinks.
+	site, err := os.OpenRoot(root)
+	name := webpath.Clean(strings.TrimPrefix(r.URL.Path, "/"))
+	var info fs.FileInfo
+	if err == nil {
+		defer func() { _ = site.Close() }()
+		info, err = fs.Stat(site.FS(), name)
+		if err == nil && info.IsDir() {
+			name = webpath.Join(name, "index.html")
+			info, err = fs.Stat(site.FS(), name)
+		}
 	}
-	if err != nil {
+	if err != nil || !info.Mode().IsRegular() {
 		if r.URL.Path == "/" {
 			http.Error(w, "Build the frontend with make web-build before running Hello Kupe.", http.StatusServiceUnavailable)
 		} else {
@@ -180,7 +185,23 @@ func (a *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 	} else {
 		w.Header().Set("Cache-Control", "no-cache")
 	}
-	http.ServeFile(w, r, filename)
+	// One URL per page, as http.ServeFile does.
+	if strings.HasSuffix(r.URL.Path, "/index.html") {
+		target := "./"
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+		w.Header().Set("Location", target)
+		w.WriteHeader(http.StatusMovedPermanently)
+		return
+	}
+	file, err := site.Open(name)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	defer func() { _ = file.Close() }()
+	http.ServeContent(w, r, name, info.ModTime(), file)
 }
 
 func (a *Server) handleReady(w http.ResponseWriter, r *http.Request) {
