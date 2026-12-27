@@ -315,10 +315,9 @@ run the Go security checks.
 ## Image scanning
 
 The pull request `Image scan` uses Trivy to check changed images in the
-production chart. The [`Deployed image scan`](.github/workflows/deployed-image-scan.yaml)
-checks every image in that chart on Mondays at 06:11 UTC and can also run on
-demand. Both checks fail on fixable HIGH or CRITICAL vulnerabilities that lack
-a reviewed baseline. Baselines can cover exact HIGH findings.
+production chart. It fails on fixable HIGH or CRITICAL vulnerabilities that lack
+a reviewed baseline. Baselines can cover exact HIGH findings. Running images are
+rescanned every day in the cluster.
 
 Images used for local development or CI, including PostgreSQL in
 `compose.yaml` and the kind node image, are listed with their reasons in
