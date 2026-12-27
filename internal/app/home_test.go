@@ -37,4 +37,11 @@ func TestGeneratedSite(t *testing.T) {
 			t.Errorf("%s: %d %q", url, w.Code, w.Body.String())
 		}
 	}
+	for url, want := range map[string]string{"/index.html": "./", "/about/index.html?a=b": "./?a=b"} {
+		w := httptest.NewRecorder()
+		s.handleHome(w, httptest.NewRequest(http.MethodGet, url, nil))
+		if got := w.Header().Get("Location"); w.Code != http.StatusMovedPermanently || got != want {
+			t.Errorf("%s: got %d to %q, want 301 to %q", url, w.Code, got, want)
+		}
+	}
 }

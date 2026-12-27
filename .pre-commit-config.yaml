@@ -46,7 +46,7 @@ repos:
           - --write-changes
 
   - repo: https://github.com/golangci/golangci-lint
-    rev: 8f3b0c7ed018e57905fbd873c697e0b1ede605a5
+    rev: 25c5369a93aacb8cccea0d46e1569ca4a194564d
     hooks:
       # Commit-time only: lints what changed since HEAD. CI runs the full
       # manual-stage golangci-lint hooks below instead.
