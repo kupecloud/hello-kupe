@@ -155,16 +155,6 @@ func (a *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	// One URL per page, as http.ServeFile does.
-	if strings.HasSuffix(r.URL.Path, "/index.html") {
-		target := "./"
-		if r.URL.RawQuery != "" {
-			target += "?" + r.URL.RawQuery
-		}
-		w.Header().Set("Location", target)
-		w.WriteHeader(http.StatusMovedPermanently)
-		return
-	}
 	root := a.cfg.WebRoot
 	if root == "" {
 		root = "web/out"
@@ -194,6 +184,16 @@ func (a *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 	} else {
 		w.Header().Set("Cache-Control", "no-cache")
+	}
+	// One URL per page, as http.ServeFile does.
+	if strings.HasSuffix(r.URL.Path, "/index.html") {
+		target := "./"
+		if r.URL.RawQuery != "" {
+			target += "?" + r.URL.RawQuery
+		}
+		w.Header().Set("Location", target)
+		w.WriteHeader(http.StatusMovedPermanently)
+		return
 	}
 	file, err := site.Open(name)
 	if err != nil {
