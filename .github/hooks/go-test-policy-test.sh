@@ -14,11 +14,11 @@ refuse() {
   fi
 }
 tests='test -race -timeout 120s ./...'
-[[ $(run) == "$tests" ]]
-[[ $(run CI=true KUPEY_OFFLINE_GATE=1) == "$tests" ]]
+[[ $(run) == "$tests" ]] || { echo "unexpected go commands" >&2; exit 1; }
+[[ $(run CI=true KUPEY_OFFLINE_GATE=1) == "$tests" ]] || { echo "unexpected go commands" >&2; exit 1; }
 refuse CI=true
 refuse CI=true GITHUB_ACTIONS=true KUPEY_OFFLINE_GATE=1
 refuse CI=true KUPEY_OFFLINE_GATE=1 TEST_DATABASE_URL=test
 refuse CI=true KUPEY_OFFLINE_GATE=1 MIGRATE_DATABASE_URL=migrate
 migrate='run ./cmd/hello-kupe migrate'
-[[ $(run CI=true GITHUB_ACTIONS=true MIGRATE_DATABASE_URL=migrate TEST_DATABASE_URL=test) == "$migrate"$'\n'"$migrate"$'\n'"$tests" ]]
+[[ $(run CI=true GITHUB_ACTIONS=true MIGRATE_DATABASE_URL=migrate TEST_DATABASE_URL=test) == "$migrate"$'\n'"$migrate"$'\n'"$tests" ]] || { echo "unexpected go commands" >&2; exit 1; }
