@@ -10,7 +10,7 @@ RUN npm run build
 # Must be >= the `go` directive in go.mod — this image sets GOTOOLCHAIN=local,
 # so an older builder hard-fails with "go.mod requires go >= X". Bump in
 # lockstep with any go.mod bump.
-FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine3.24@sha256:331a6c8bb44067c328e5bf9b1dece056b1583432ece8f14fd160166c12fc98ef AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
 
 WORKDIR /src
 
