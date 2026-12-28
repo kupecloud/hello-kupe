@@ -168,7 +168,7 @@ jobs:
           # defaults of both flags the sign step below depends on. Declaring the
           # version here makes that a reviewable input instead of a side effect,
           # and lets renovate track the two independently.
-          cosign-release: v3.0.5
+          cosign-release: v3.0.6
 
       - name: Set up Docker Buildx
         if: inputs.digest == ''
