@@ -235,6 +235,7 @@ jobs:
         # Checked against the SHA-256 in the v4.52.5 release's `checksums`
         # file before it is installed.
         env:
+          # renovate-checksum: datasource=custom.yq-linux-amd64 depName=mikefarah/yq
           YQ_VERSION: v4.52.5
           YQ_SHA256: 75d893a0d5940d1019cb7cdc60001d9e876623852c31cfc6267047bc31149fa9
         run: |

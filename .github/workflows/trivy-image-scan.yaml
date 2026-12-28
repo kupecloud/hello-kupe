@@ -188,12 +188,13 @@ on:
       helm-version:
         description: Helm version used to render the chart
         required: false
-        # renovate: github-releases=helm/helm
+        # renovate: datasource=github-releases depName=helm/helm
         default: v4.3.0
         type: string
       yq-version:
         description: yq release to install (linux amd64 binary)
         required: false
+        # renovate-checksum: datasource=custom.yq-linux-amd64 depName=mikefarah/yq
         default: v4.52.5
         type: string
       yq-sha256:
@@ -207,7 +208,7 @@ on:
       trivy-version:
         description: Trivy release to install (Linux-64bit tarball)
         required: false
-        # renovate: github-release-attachments=aquasecurity/trivy
+        # renovate-checksum: datasource=github-release-attachments depName=aquasecurity/trivy
         default: v0.76.1
         type: string
       trivy-sha256:

@@ -61,7 +61,7 @@ on:
       trivy-version:
         description: Trivy release to install (Linux-64bit tarball)
         required: false
-        # renovate: github-release-attachments=aquasecurity/trivy
+        # renovate-checksum: datasource=github-release-attachments depName=aquasecurity/trivy
         default: v0.76.1
         type: string
       trivy-sha256:
@@ -114,6 +114,7 @@ jobs:
           BASELINE_FILE: ${{ inputs.baseline-file }}
           CALLER_SHA: ${{ github.sha }}
           # Update yq version and checksum together, as in trivy-image-scan.
+          # renovate-checksum: datasource=custom.yq-linux-amd64 depName=mikefarah/yq
           YQ_VERSION: v4.52.5
           YQ_SHA256: 75d893a0d5940d1019cb7cdc60001d9e876623852c31cfc6267047bc31149fa9
         run: |
