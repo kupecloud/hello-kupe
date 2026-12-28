@@ -216,7 +216,7 @@ jobs:
         if: inputs.setup-tools
         uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
-          version: v3.22.2
+          version: v4.3.3
 
       - name: Set up OpenTofu
         if: inputs.setup-tools
@@ -232,12 +232,12 @@ jobs:
 
       - name: Install yq
         if: inputs.setup-tools
-        # Checked against the SHA-256 in the v4.52.5 release's `checksums`
+        # Checked against the SHA-256 in the v4.55.1 release's `checksums`
         # file before it is installed.
         env:
           # renovate-checksum: datasource=custom.yq-linux-amd64 depName=mikefarah/yq
-          YQ_VERSION: v4.52.5
-          YQ_SHA256: 75d893a0d5940d1019cb7cdc60001d9e876623852c31cfc6267047bc31149fa9
+          YQ_VERSION: v4.55.1
+          YQ_SHA256: 6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9
         run: |
           set -euo pipefail
           bin="$RUNNER_TEMP/bin"
@@ -266,7 +266,7 @@ jobs:
           key: pre-commit-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
       - name: Install pre-commit
-        run: python -m pip install "pre-commit==4.2.0"
+        run: python -m pip install "pre-commit==4.7.0"
 
       - name: Run pre-commit
         id: pre-commit
