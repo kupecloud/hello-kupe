@@ -62,7 +62,7 @@ on:
         description: Trivy release to install (Linux-64bit tarball)
         required: false
         # renovate-checksum: datasource=github-release-attachments depName=aquasecurity/trivy
-        default: v0.76.1
+        default: v0.77.0
         type: string
       trivy-sha256:
         description: >-
@@ -70,7 +70,7 @@ on:
           that release's trivy_<version>_checksums.txt. Renovate bumps it with
           trivy-version; by hand, change both together.
         required: false
-        default: c7cbe3137fb8a48a17574bede3dd6beb16742d1e9772929940fc90082c39d9c0
+        default: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
         type: string
     outputs:
       digest:
@@ -115,8 +115,8 @@ jobs:
           CALLER_SHA: ${{ github.sha }}
           # Update yq version and checksum together, as in trivy-image-scan.
           # renovate-checksum: datasource=custom.yq-linux-amd64 depName=mikefarah/yq
-          YQ_VERSION: v4.52.5
-          YQ_SHA256: 75d893a0d5940d1019cb7cdc60001d9e876623852c31cfc6267047bc31149fa9
+          YQ_VERSION: v4.55.1
+          YQ_SHA256: 6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9
         run: |
           set -euo pipefail
           if [ -z "$BASELINE_FILE" ]; then

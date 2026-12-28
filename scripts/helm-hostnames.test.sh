@@ -3,7 +3,8 @@
 set -euo pipefail
 
 render() {
-  helm template x "$chart" --set tenant=acme,cluster=c1 "${images[@]}" "$@"
+  # The `+` form keeps an empty list working on the bash 3.2 that macOS ships.
+  helm template x "$chart" --set tenant=acme,cluster=c1 ${images[@]+"${images[@]}"} "$@"
 }
 
 expect_hostname() {
