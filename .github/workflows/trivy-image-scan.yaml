@@ -189,7 +189,7 @@ on:
         description: Helm version used to render the chart
         required: false
         # renovate: datasource=github-releases depName=helm/helm
-        default: v4.3.0
+        default: v4.3.3
         type: string
       yq-version:
         description: yq release to install (linux amd64 binary)

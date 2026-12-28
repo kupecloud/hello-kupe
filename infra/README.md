@@ -47,7 +47,7 @@ compatibility with earlier deployments; keep names stable when reusing state.
 
 You need a Kupe tenant with managed databases enabled, an API key permitted to
 create the resources, and Terraform or OpenTofu. The build-token option requires an admin API key. The configuration uses Kupe provider 1.11 or later within version 1; it has
-been validated with 1.11.2, recorded in the dependency lock file.
+been validated with 1.26.1, recorded in the dependency lock file.
 
 From the repository root:
 

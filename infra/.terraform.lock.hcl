@@ -2,19 +2,19 @@
 # Manual edits may be lost in future updates.
 
 provider "registry.opentofu.org/kupecloud/kupe" {
-  version = "1.11.2"
+  version = "1.26.1"
   hashes = [
-    "h1:5QtUWeZcKMZru9+oGx8Pi1emxDzBGxJPF8jet3wAhPI=",
-    "h1:7GuIGOEx8JxaxFHQVBbTgDa+9Y8rm8bB/1lPrzqKt1w=",
-    "h1:JehQR+4qca0Ee/2B7qH7BqIYxexy4oj3Jzrd9J2mKqk=",
-    "h1:SFUsMsU9odSD01pdzvVfBbI1Kk5pocWZoEcE5J2NOGY=",
-    "h1:pPjDGjvlWQv/Noq+nT+ovym6R1fvyjlJsjXseQxGkmE=",
-    "h1:zwxXjIGoHlE6W/OyE7SPo8LEBeRt+mqlA2vAf+HNYEU=",
-    "zh:682675a1940849717d0cd4932644c4c032b365137f57382e23c883431c4e248a",
-    "zh:6ed780f989b3d9c0785dbc56ec6f0881b30cf55b1c2bb2047c7e54aa9038c1e9",
-    "zh:7e28a73bbe2536a2e8003c5b9ece98d9c9f8253b24e25d34dbbc7ad30f66b21d",
-    "zh:b006b3f688eb09d7a7659b8aaeb0f3fbede7d203b5ba263cb35fca52e2aff4c5",
-    "zh:c4c5086e5f4aa547ad4f3c93a84de89de962a24b5daa7eec9265be3d752189a1",
-    "zh:dd4a0d79e7187844d5da5c5a312d782a302d57b6da1a1c9a1d4f568f1fca3798",
+    "h1:0O9xYTz40H+YWMStQ4gi6q/AzmeCpB8267qKhOnwRZk=",
+    "h1:8XsJlgVOXTDVCnvWLVPz8RhDQyRDuXNolgFRBNAOecA=",
+    "h1:piQ7dxcWE8g4XbHyH68wRsuC75hLvnHuFMLqTii43YY=",
+    "h1:rVjZsD1T+B0hxz/PrCEAuYiU0pnqDYkkrXeHqv2fwXU=",
+    "h1:uCDJjxWoa4X7nODaCHIwX/GHIHc7861SJc3JTabfBbU=",
+    "h1:x0/2VnPVEyZ63cZpHqV3rEL3srNhiXTj25dSzklzUTM=",
+    "zh:31152189bd79abf6259aae6145d092c26da6c6d011f564383f80dc67e842f762",
+    "zh:93668d9d38dcd0fd950b31450a1b72dca845ac9eb8f959bee8ee60a4173b7171",
+    "zh:a2f90b6451b2834c119b62276355bf7e8943b8fcf0ae6f3631b0606f2d26a5d0",
+    "zh:b6e7825eeadda82b4ed87a8bd63351deaaae6066f02aae4d92f07a6b22bae64c",
+    "zh:e5b72983d544241204050ca78cee4756e12639cb03007ee6d7fdf5553000381a",
+    "zh:e77adfd588481dd535fe1af07716f52d14f9271ffdb33382ab48f036fb1a2b89",
   ]
 }
