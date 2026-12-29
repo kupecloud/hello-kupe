@@ -23,6 +23,9 @@ This API-key workflow does not require `kupe auth login`.
 git clone https://github.com/kupecloud/hello-kupe.git
 cd hello-kupe
 KUPE_API_KEY=$(bash -c 'trap "stty echo" EXIT; trap "exit 130" INT; stty -echo; printf "Demo tenant API key: " >&2; IFS= read -r t && printf %s "$t"'); echo
+```
+
+```bash
 export KUPE_API_KEY
 ```
 
