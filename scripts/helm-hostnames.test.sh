@@ -86,6 +86,37 @@ done
 
 chart=chart
 images=()
-route_count=1
+route_count=2
 expect_hostname hello.kupe.cloud -f chart/values/mgmt/prod.yaml
 echo 'OK: management deployment keeps hello.kupe.cloud'
+
+# Each route as "name listener has-backend redirect-scheme".
+routes() {
+  render -s templates/httproute.yaml "$@" | awk '
+    function flush() { if (name != "") print name, section, backend, scheme; name = ""; section = scheme = "-"; backend = "no" }
+    BEGIN { section = scheme = "-"; backend = "no" }
+    /^---/ { flush() }
+    /^  name: / { name = $2 }
+    /^ +sectionName: / { section = $2 }
+    /^ +backendRefs:/ { backend = "yes" }
+    /^ +scheme: / { scheme = $2 }
+    END { flush() }'
+}
+
+expect_routes() {
+  local expected="$1" actual
+  shift
+  actual="$(routes "$@")"
+  if [[ "$actual" != "$expected" ]]; then
+    printf 'FAIL: %s routes, expected:\n%s\ngot:\n%s\n' "$chart" "$expected" "$actual" >&2
+    exit 1
+  fi
+}
+
+expect_routes $'hello-kupe https yes -\nhello-kupe-https-redirect http no https' \
+  -f chart/values/mgmt/prod.yaml
+# Other Gateways name their listeners differently, so the default names none.
+expect_routes 'hello-kupe - yes -'
+expect_failure 'httpRoute.redirectSectionName requires httpRoute.sectionName' \
+  --set httpRoute.redirectSectionName=http
+echo 'OK: management deployment redirects plain HTTP; the default names no listener'

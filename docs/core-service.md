@@ -3,6 +3,10 @@
 The always-on game uses `chart/values/mgmt/prod.yaml`: a single practice-mode
 replica on the management cluster's core pool, at https://hello.kupe.cloud.
 It has no database or tenant-node dependency. Scores are temporary.
+Plain HTTP redirects to HTTPS: the overlay pins the app route to the `https`
+listener (`httpRoute.sectionName`) and adds a redirect route on `http`
+(`httpRoute.redirectSectionName`). Both are unset in the chart defaults, because
+listener names differ between Gateways.
 The tenant deployment used for the website screenshots is separate.
 
 ## Publish an image without making a release

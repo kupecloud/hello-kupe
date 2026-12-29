@@ -10,6 +10,9 @@ spec:
   parentRefs:
     - name: {{ .Values.httpRoute.gatewayName }}
       namespace: {{ .Values.httpRoute.gatewayNamespace }}
+      {{- with .Values.httpRoute.sectionName }}
+      sectionName: {{ . }}
+      {{- end }}
   hostnames:
     - {{ include "hello-kupe.hostname" . | quote }}
   rules:
@@ -33,4 +36,31 @@ spec:
       backendRefs:
         - name: {{ include "hello-kupe.fullname" . }}
           port: 80
+{{- if .Values.httpRoute.redirectSectionName }}
+{{- /* Unpinned, the app route would also serve plain HTTP and win over the redirect. */}}
+{{- if not .Values.httpRoute.sectionName }}
+{{- fail "httpRoute.redirectSectionName requires httpRoute.sectionName" }}
+{{- end }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "hello-kupe.fullname" . }}-https-redirect
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "hello-kupe.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.httpRoute.gatewayName }}
+      namespace: {{ .Values.httpRoute.gatewayNamespace }}
+      sectionName: {{ .Values.httpRoute.redirectSectionName }}
+  hostnames:
+    - {{ include "hello-kupe.hostname" . | quote }}
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+{{- end }}
 {{- end }}

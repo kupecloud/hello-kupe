@@ -30,6 +30,11 @@ httpRoute:
   hostname: ""
   gatewayName: external-gateway
   gatewayNamespace: kube-system
+  # Listener names are specific to the Gateway, so both default to unset.
+  # sectionName pins the app route to one listener. redirectSectionName adds a
+  # route on that listener that redirects to HTTPS; it requires sectionName.
+  sectionName: ""
+  redirectSectionName: ""
 
 resources:
   requests:
