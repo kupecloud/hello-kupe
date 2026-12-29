@@ -5,6 +5,9 @@ tenant: hello-kupe
 cluster: ""
 httpRoute:
   hostname: hello.kupe.cloud
+  # Serve over HTTPS only; plain HTTP gets a redirect.
+  sectionName: https
+  redirectSectionName: http
 nodeSelector:
   kupe.cloud/pool-type: core
 tolerations:
