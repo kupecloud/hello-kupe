@@ -22,13 +22,12 @@ This API-key workflow does not require `kupe auth login`.
 ```bash
 git clone https://github.com/kupecloud/hello-kupe.git
 cd hello-kupe
-read -s 'KUPE_API_KEY?Demo tenant API key: '; echo
+KUPE_API_KEY=$(bash -c 'trap "stty echo" EXIT; trap "exit 130" INT; stty -echo; printf "Demo tenant API key: " >&2; IFS= read -r t && printf %s "$t"'); echo
 export KUPE_API_KEY
 ```
 
-The input command above is for zsh (the default on macOS). In bash, use
-`read -rsp 'Demo tenant API key: ' KUPE_API_KEY; echo`, then export it.
-The key stays out of shell history and is never passed as a command argument.
+The input command above works in zsh and bash. The key is not shown as you
+type or paste it. The key stays out of shell history and is never passed as a command argument.
 If you have `KUPE_TOKEN` set for the provider, unset it for this workflow.
 
 ## 2. Prepare and review infrastructure
