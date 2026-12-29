@@ -9,6 +9,9 @@ listener (`httpRoute.sectionName`) and adds a redirect route on `http`
 listener names differ between Gateways.
 The tenant deployment used for the website screenshots is separate.
 
+To go back to a version without the redirect, pin the old revision, sync, then prune the
+`hello-kupe-https-redirect` route: a plain sync leaves it in place.
+
 ## Publish an image without making a release
 
 Run **Publish Image** manually against the game review branch with a unique
