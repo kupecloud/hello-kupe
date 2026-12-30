@@ -25,8 +25,9 @@ ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     go build -trimpath -ldflags="-s -w" -o /out/hello-kupe ./cmd/hello-kupe
 
-# Runtime stage: distroless for minimal attack surface.
-FROM gcr.io/distroless/static:nonroot@sha256:963fa6c544fe5ce420f1f54fb88b6fb01479f054c8056d0f74cc2c6000df5240
+# Runtime stage: distroless, in the variant with a busybox shell, so a terminal
+# can be opened in the app from the Kupe console.
+FROM gcr.io/distroless/static:debug-nonroot@sha256:3e7f48d714a3298b4df1a69fbc8809dd6fadd16c306838862fffc2895b168158
 
 WORKDIR /
 
