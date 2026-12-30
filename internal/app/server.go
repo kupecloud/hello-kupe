@@ -62,7 +62,8 @@ func Run(ctx context.Context, cfg Config, output io.Writer) error {
 }
 
 func NewServer(cfg Config, output io.Writer) (*Server, error) {
-	games, err := openGameStore(cfg)
+	logger := slog.New(slog.NewJSONHandler(output, nil))
+	games, err := openGameStore(cfg, logger)
 	if err != nil {
 		return nil, fmt.Errorf("configure database: %w", err)
 	}
@@ -71,7 +72,7 @@ func NewServer(cfg Config, output io.Writer) (*Server, error) {
 		cfg:           cfg,
 		startedAt:     time.Now().UTC(),
 		games:         games,
-		logger:        slog.New(slog.NewJSONHandler(output, nil)),
+		logger:        logger,
 		requestCounts: make(map[requestMetricKey]uint64),
 	}, nil
 }

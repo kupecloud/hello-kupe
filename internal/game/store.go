@@ -125,6 +125,14 @@ func (p *Postgres) Persistent() bool { return true }
 // check the schema: a platform that runs no migration Job would otherwise keep
 // the pod unready, and its rollout failing, until someone migrates by hand.
 func (p *Postgres) Ping(ctx context.Context) error { return p.pool.Ping(ctx) }
+
+// Migrated reports whether the game table exists. It looks the name up instead
+// of querying the table, so an unmigrated database logs no errors.
+func (p *Postgres) Migrated(ctx context.Context) (bool, error) {
+	var migrated bool
+	err := p.pool.QueryRow(ctx, "SELECT to_regclass('kupe_games') IS NOT NULL").Scan(&migrated)
+	return migrated, err
+}
 func (p *Postgres) Create(ctx context.Context, id string, s State) error {
 	raw, err := json.Marshal(s)
 	if err != nil {

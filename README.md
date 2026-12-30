@@ -154,8 +154,12 @@ unreleased code, build and override the image as described in the walkthrough.
 Readiness checks only that the database answers, not that the migrations have
 run, so a pod connected to an unmigrated database, such as a Kupe App
 environment's connection (Kupe Apps run no migration Job), still becomes ready.
-Its game requests then fail with `relation "kupe_games" does not exist` in the
-log until `hello-kupe migrate` runs with the owner credential.
+Until `hello-kupe migrate` runs with the owner credential, the game plays in
+practice mode: each copy of the app keeps its own games and scores in memory, so
+use one copy, and a restart clears them. The log warns when this happens. New
+games use the database as soon as its table exists, with no restart. A game
+already under way then finishes in memory, and its score is not kept. If the
+database cannot be reached, new games and the leaderboard still fail.
 
 Then open the app:
 

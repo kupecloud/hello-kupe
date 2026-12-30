@@ -31,7 +31,7 @@ func databaseConnection(cfg Config) (string, func() (string, error), error) {
 	}
 	return cfg.DatabaseURL, nil, nil
 }
-func openGameStore(cfg Config) (game.Store, error) {
+func openGameStore(cfg Config, logger *slog.Logger) (game.Store, error) {
 	uri, password, err := databaseConnection(cfg)
 	if err != nil {
 		return nil, err
@@ -39,7 +39,11 @@ func openGameStore(cfg Config) (game.Store, error) {
 	if uri == "" {
 		return game.NewMemory(), nil
 	}
-	return game.Open(context.Background(), uri, password)
+	database, err := game.Open(context.Background(), uri, password)
+	if err != nil {
+		return nil, err
+	}
+	return game.NewPractice(database, logger), nil
 }
 
 // Migrate runs with the owner's binding in its own namespace, never inside the
