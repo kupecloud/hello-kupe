@@ -3,6 +3,7 @@ package game
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/url"
 	"os"
 	"sync"
@@ -30,6 +31,9 @@ func TestPostgresPersistence(t *testing.T) {
 	defer second.Close()
 	if err = first.Ping(ctx); err != nil {
 		t.Fatal(err)
+	}
+	if migrated, err := first.Migrated(ctx); err != nil || !migrated {
+		t.Fatalf("Migrated = %v, %v, want true", migrated, err)
 	}
 	id, _, err := New()
 	if err != nil {
@@ -131,5 +135,11 @@ func TestPostgresPingWithoutSchema(t *testing.T) {
 	}
 	if err = store.Ping(ctx); err != nil {
 		t.Fatalf("Ping without the schema = %v, want nil", err)
+	}
+	if migrated, err := store.Migrated(ctx); err != nil || migrated {
+		t.Fatalf("Migrated without the schema = %v, %v, want false", migrated, err)
+	}
+	if err = NewPractice(store, slog.New(slog.DiscardHandler)).Create(ctx, "practice", knownGame()); err != nil {
+		t.Fatalf("Create without the schema = %v, want practice mode", err)
 	}
 }
