@@ -62,8 +62,8 @@ name: Trivy Image Scan
 #
 # The vulnerability DB is restored from the Actions cache (saved keyed by the
 # Trivy version and the DB's build time) and reused while it is at most 12 h
-# old; otherwise a fresh one is downloaded. A DB older than 24 h always fails
-# the job.
+# old; otherwise the publisher's newest is downloaded. A DB older than 24 h is
+# used with a warning.
 
 on:
   workflow_call:
@@ -1091,8 +1091,10 @@ jobs:
         id: db
         # A restored DB is used while it is at most 12 h old; otherwise (or
         # with none, one whose metadata Trivy cannot read, or one with no
-        # trivy.db file) a fresh DB is downloaded. Either way a DB older than
-        # 24 h (a stale mirror) fails the job, as does a download failure.
+        # trivy.db file) the publisher's newest is downloaded and used whatever
+        # its age. If that fails, a readable restored DB is used; with none the
+        # job fails. A DB over 24 h old, or used because of a failed download,
+        # is a warning and the first line of the job summary.
         # Skipped when there is nothing to scan. Only the metadata and the
         # presence of trivy.db are checked here: a restored trivy.db that is
         # present but cannot be opened is still reused until it is 12 h old,
@@ -1105,59 +1107,82 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/trivy-image-scan"
           cache="$RUNNER_TEMP/trivy-cache"
+          fresh="$RUNNER_TEMP/trivy-cache-download"
           reuse=$((12 * 3600))
           mkdir -p "$cache"
           # Only the DB is carried between runs; nothing else in the cache
           # directory is kept.
           find "$cache" -mindepth 1 -maxdepth 1 ! -name db -exec rm -rf {} +
 
-          # db_age: seconds since the cached DB was built, from Trivy's own
-          # reading of it; empty when there is no DB it can read.
-          # UpdatedAt is RFC 3339 with nanoseconds; whole seconds are enough.
-          db_age() {
-            trivy version --cache-dir "$cache" --format json > "$out/trivy-version.json" \
-              && jq -r '.VulnerabilityDB.UpdatedAt // empty | sub("\\.[0-9]+"; "") | now - fromdateiso8601 | floor' \
+          # db_built <cache dir>: when its DB was built, in epoch seconds, from
+          # Trivy's own reading of it; fails when there is no DB it can read.
+          # UpdatedAt is RFC 3339 with nanoseconds; whole seconds are enough. A
+          # time before 2020 is Trivy's zero time: the DB names no build time.
+          db_built() {
+            [ -s "$1/db/trivy.db" ] && [ -f "$1/db/metadata.json" ] \
+              && trivy version --cache-dir "$1" --format json > "$out/trivy-version.json" \
+              && jq -er '.VulnerabilityDB.UpdatedAt | sub("\\.[0-9]+"; "") | fromdateiso8601 | select(. > 1577836800)' \
                 "$out/trivy-version.json"
           }
 
-          downloaded=false
-          cached=""
-          if [ ! -s "$cache/db/trivy.db" ] || [ ! -f "$cache/db/metadata.json" ] || ! cached="$(db_age)"; then
-            cached=""
-          fi
-          if [ -n "$cached" ] && [ "$cached" -le "$reuse" ]; then
-            echo "Using the cached vulnerability DB ($((cached / 3600)) h old)."
+          save=false
+          origin="the newest its publisher has"
+          fallback=false
+          now="$(date -u +%s)"
+          cached="$(db_built "$cache")" || cached=""
+          if [ -n "$cached" ] && [ "$((now - cached))" -le "$reuse" ]; then
+            echo "Using the cached vulnerability DB ($(((now - cached) / 3600)) h old)."
           else
             if [ -n "$cached" ]; then
-              echo "The cached vulnerability DB is $((cached / 3600)) h old (over 12 h); downloading a fresh one."
+              echo "The cached vulnerability DB is $(((now - cached) / 3600)) h old (over 12 h); downloading the newest one."
             else
               echo "No usable cached vulnerability DB; downloading one."
             fi
-            rm -rf "$cache/db"
-            trivy image --cache-dir "$cache" --download-db-only --no-progress
-            downloaded=true
+            # Downloaded beside the cached DB, which stays until the new one
+            # has been read.
+            rm -rf "$fresh"
+            if trivy image --cache-dir "$fresh" --download-db-only --no-progress && new="$(db_built "$fresh")"; then
+              rm -rf "$cache/db"
+              mv "$fresh/db" "$cache/db"
+              # The build the cache already has is not saved again.
+              if [ "$new" != "$cached" ]; then
+                save=true
+              fi
+            elif [ -n "$cached" ]; then
+              fallback=true
+              origin="kept from an earlier run because no newer one could be downloaded"
+            else
+              echo "::error::No vulnerability DB: the download failed or cannot be read, and no earlier run left one. Nothing was scanned."
+              exit 1
+            fi
+            rm -rf "$fresh"
           fi
 
-          trivy version --cache-dir "$cache" --format json > "$out/trivy-version.json"
-          updated="$(jq -r '.VulnerabilityDB.UpdatedAt' "$out/trivy-version.json")"
-          age="$(jq -r '.VulnerabilityDB.UpdatedAt | sub("\\.[0-9]+"; "") | now - fromdateiso8601 | floor' \
-            "$out/trivy-version.json")"
-          echo "Trivy vulnerability DB updated $updated ($((age / 3600)) h ago)"
-          if [ "$age" -gt 86400 ]; then
-            echo "::error::Trivy vulnerability DB is $((age / 3600)) h old (updated $updated); refusing to scan with a stale DB."
+          # Read again: trivy-version.json must describe the DB the scan uses.
+          if ! built="$(db_built "$cache")"; then
+            echo "::error::Cannot read the age of the Trivy vulnerability DB; nothing was scanned."
             exit 1
           fi
+          updated="$(jq -r '.VulnerabilityDB.UpdatedAt' "$out/trivy-version.json")"
+          age=$((now - built))
+          echo "Trivy vulnerability DB updated $updated ($((age / 3600)) h ago)"
+          if [ "$age" -gt 86400 ] || [ "$fallback" = true ]; then
+            old="Old vulnerability database: built $updated, $((age / 3600)) h ago, $origin. Vulnerabilities published since then are not found."
+            echo "::warning::$old"
+            printf '**%s**\n\n' "$old" >> "$GITHUB_STEP_SUMMARY"
+          fi
           {
-            echo "downloaded=$downloaded"
+            echo "save=$save"
             # The build time as digits (20261105070054), the cache key suffix.
-            echo "updated=$(jq -r '.VulnerabilityDB.UpdatedAt | sub("\\.[0-9]+"; "") | fromdateiso8601 | strftime("%Y%m%d%H%M%S")' "$out/trivy-version.json")"
+            echo "updated=$(jq -rn --argjson built "$built" '$built | strftime("%Y%m%d%H%M%S")')"
           } >> "$GITHUB_OUTPUT"
 
       - name: Save vulnerability DB cache
-        # Only a DB this run downloaded, under its build time, so later runs
+        # Only a DB this run downloaded and the cache did not have (an entry is
+        # never overwritten), under its build time, so later runs
         # (this ref's, and every pull request's once a default-branch run has
         # saved one) restore it instead of downloading.
-        if: steps.db.outputs.downloaded == 'true'
+        if: steps.db.outputs.save == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/trivy-cache/db
