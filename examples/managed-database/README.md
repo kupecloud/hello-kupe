@@ -381,7 +381,7 @@ spec:
       type: RuntimeDefault
   containers:
     - name: report
-      image: postgres:18@sha256:74935e72241653ca55e0414067e6d8763aceb8a810eb51b452253ec3dcfc4336
+      image: postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc
       command: ["/bin/sh", "-c"]
       args:
         - psql "$(cat /bindings/todo-db-readonly/uri)" -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM todos'
