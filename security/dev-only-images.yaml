@@ -10,7 +10,7 @@
 # Every entry is reviewed. Keep `usedIn` exact: the weekly report warns when a
 # listed file no longer contains the image reference.
 
-- image: "postgres:18@sha256:74935e72241653ca55e0414067e6d8763aceb8a810eb51b452253ec3dcfc4336"
+- image: "postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc"
   usedIn:
     - compose.yaml
     - .github/workflows/gates.yaml

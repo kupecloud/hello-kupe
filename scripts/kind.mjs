@@ -12,7 +12,7 @@ const cluster = "hello-kupe-local";
 const context = `kind-${cluster}`;
 const appImage = "hello-kupe:kind-local";
 const postgresSource =
-  "postgres:18@sha256:74935e72241653ca55e0414067e6d8763aceb8a810eb51b452253ec3dcfc4336";
+  "postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc";
 const postgresImage = "hello-kupe-postgres:kind-local";
 const databaseHost = "postgres.hello-kupe-db.svc.cluster.local";
 const kubectl = ["--kubeconfig", kubeconfig, "--context", context];

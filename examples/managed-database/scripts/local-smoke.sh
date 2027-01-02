@@ -37,7 +37,7 @@ API_PORT="${API_PORT:-18080}"
 WEB_PORT="${WEB_PORT:-18081}"
 # Any PostgreSQL 18 image with the official entrypoint, e.g. a registry
 # mirror. The default is pinned by digest.
-PG_IMAGE="${PG_IMAGE:-postgres:18@sha256:74935e72241653ca55e0414067e6d8763aceb8a810eb51b452253ec3dcfc4336}"
+PG_IMAGE="${PG_IMAGE:-postgres:18@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc}"
 
 cleanup() {
   docker rm -f "$API" "$BAD_HOST_API" "$BAD_CA_API" "$WEB" "$PG" >/dev/null 2>&1 || true
