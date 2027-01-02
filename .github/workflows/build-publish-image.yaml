@@ -330,14 +330,21 @@ jobs:
 
           trivy image --cache-dir "$cache" --download-db-only --no-progress
           trivy version --cache-dir "$cache" --format json > "$work/trivy-version.json"
-          updated="$(jq -er '.VulnerabilityDB.UpdatedAt' "$work/trivy-version.json")"
-          # UpdatedAt is RFC 3339 with nanoseconds; whole seconds are enough.
-          age="$(jq -er '.VulnerabilityDB.UpdatedAt | sub("\\.[0-9]+"; "") | now - fromdateiso8601 | floor' \
-            "$work/trivy-version.json")"
-          echo "Trivy vulnerability DB updated $updated ($((age / 3600)) h ago)"
-          if [ "$age" -gt 86400 ]; then
-            echo "::error::Trivy vulnerability DB is $((age / 3600)) h old (updated $updated); refusing to scan with a stale DB."
+          # UpdatedAt is RFC 3339 with nanoseconds; whole seconds are enough. A
+          # time before 2020 is Trivy's zero time: the DB names no build time.
+          if ! updated="$(jq -er '.VulnerabilityDB.UpdatedAt' "$work/trivy-version.json")" \
+            || ! age="$(jq -er '.VulnerabilityDB.UpdatedAt | sub("\\.[0-9]+"; "") | fromdateiso8601
+              | select(. > 1577836800) | now - . | floor' "$work/trivy-version.json")"; then
+            echo "::error::Cannot read the age of the Trivy vulnerability DB; nothing was scanned and no tag was applied."
             exit 1
+          fi
+          echo "Trivy vulnerability DB updated $updated ($((age / 3600)) h ago)"
+          # The DB was just downloaded, so it is the newest its publisher has:
+          # an old one is used and reported, never refused.
+          if [ "$age" -gt 86400 ]; then
+            old="Old vulnerability database: built $updated, $((age / 3600)) h ago, the newest its publisher has. Vulnerabilities published since then are not found."
+            echo "::warning::$old"
+            printf '**%s**\n\n' "$old" >> "$GITHUB_STEP_SUMMARY"
           fi
 
           # shellcheck disable=SC2054 # HIGH,CRITICAL is one comma-separated flag value

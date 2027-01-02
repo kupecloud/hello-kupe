@@ -108,6 +108,12 @@ repos:
         language: system
         pass_filenames: false
         files: ^scripts/
+      - id: vulnerability-db-tests
+        name: image scans with an old vulnerability database
+        entry: bash scripts/vulnerability-db.test.sh
+        language: system
+        pass_filenames: false
+        files: ^(scripts/vulnerability-db\.test\.sh|\.github/workflows/(build-publish-image|dev-image-report|trivy-image-scan)\.yaml)$
       - id: registry-sample-render
         name: registry sample chart render
         entry: .github/hooks/registry-sample-render.sh
