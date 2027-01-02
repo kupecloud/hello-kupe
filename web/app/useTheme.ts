@@ -20,21 +20,13 @@ export function useTheme(embedded: boolean) {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const system = matchMedia("(prefers-color-scheme: dark)");
     let requested = new URLSearchParams(location.search).get("theme");
     const update = (next: Theme) => {
       applyTheme(next);
       setTheme(next);
     };
     const followPreference = () =>
-      update(
-        resolveTheme({
-          embedded,
-          requested,
-          saved: savedTheme(),
-          systemDark: system.matches,
-        }),
-      );
+      update(resolveTheme({ embedded, requested, saved: savedTheme() }));
     const onMessage = (event: MessageEvent) => {
       if (
         !embedded ||
@@ -52,11 +44,9 @@ export function useTheme(embedded: boolean) {
         followPreference();
     };
     followPreference();
-    system.addEventListener("change", followPreference);
     window.addEventListener("message", onMessage);
     window.addEventListener("storage", onStorage);
     return () => {
-      system.removeEventListener("change", followPreference);
       window.removeEventListener("message", onMessage);
       window.removeEventListener("storage", onStorage);
     };

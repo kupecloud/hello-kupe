@@ -8,16 +8,14 @@ export function resolveTheme({
   embedded,
   requested,
   saved,
-  systemDark,
 }: {
   embedded: boolean;
   requested: unknown;
   saved: unknown;
-  systemDark: boolean;
 }): Theme {
   if (embedded && isTheme(requested)) return requested;
   if (!embedded && isTheme(saved)) return saved;
-  return systemDark ? "dark" : "light";
+  return "light";
 }
 
 // Run before the page paints so a saved theme does not flash the other palette.
@@ -29,7 +27,7 @@ export const themeBootstrap = `(() => {
   const valid = value => value === "light" || value === "dark";
   const theme = embedded && valid(requested) ? requested
     : !embedded && valid(saved) ? saved
-    : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    : "light";
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
 })();`;
